@@ -2,11 +2,12 @@ import pytest
 import sys
 
 from afdko.fdkutils import get_temp_dir_path
+from defcon import Font
 from pathlib import Path
 
 
 sys.path.append("..")
-from goadbWriter import _get_args, main, GlyphBaptist
+from goadbWriter import GlyphBaptist, _get_args, main, make_goadb
 
 
 TEST_DIR = Path(__file__).parent
@@ -84,6 +85,23 @@ def test_default():
     args = [ufo_path, '-o', goadb_temp]
     main(args)
     assert read_file(goadb_temp) == read_file(goadb_example)
+
+
+def test_long_glyph_names(tmp_path):
+    # The names only differ beyond the 63-character limit.
+    stem = 'a' * 63
+    font = Font()
+    font.glyphOrder = [stem, stem + 'b', stem + 'c']
+    ufo_path = tmp_path / 'long_names.ufo'
+    font.save(str(ufo_path))
+
+    goadb = make_goadb(str(ufo_path), include_template_glyphs=True)
+    assert goadb.splitlines() == [
+        '.notdef\t.notdef',
+        f'{stem}\t{stem}',
+        f'{stem[:58]}.0000\t{stem}b',
+        f'{stem[:58]}.0001\t{stem}c',
+    ]
 
 
 def test_suffixes():

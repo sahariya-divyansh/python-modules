@@ -17,6 +17,8 @@ from pathlib import Path
 from defcon import Font, Glyph
 from dataclasses import dataclass
 
+# Adobe Glyph List specification, section 6: Assigning Glyph Names in New Fonts
+MAX_GLYPH_NAME_LENGTH = 63
 RX_UNI_NAME = r"^(?:u|uni)([0-9A-F]{1,6})$"
 
 
@@ -302,8 +304,8 @@ def _make_unique_final_name(gname, index=0):
     # no index yet
     else:
         gname_stem = gname
-    final_name = f"{gname_stem}.{index:0>4}"
-    return final_name
+    suffix = f".{index:0>4}"
+    return gname_stem[: MAX_GLYPH_NAME_LENGTH - len(suffix)] + suffix
 
 
 def sanitize_final_gname(gname):
@@ -351,7 +353,7 @@ def sanitize_final_gname(gname):
     if gname == "":  # nothing left, original name all digits (or illegal)
         gname = "dummy"
 
-    return gname
+    return gname[:MAX_GLYPH_NAME_LENGTH]
 
 
 def _dummy_glyph(f, gname):
